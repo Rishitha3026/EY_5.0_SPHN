@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketly | Product Catalog</title>
+    <style>
+        :root {
+            --ink: #17212b;
+            --muted: #66727d;
+            --paper: #f6f7f4;
+            --surface: #ffffff;
+            --accent: #e76f51;
+            --accent-dark: #c95136;
+            --line: #e3e7e5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--paper);
+            font-family: Georgia, 'Times New Roman', serif;
+        }
+
+        .hero {
+            padding: 28px clamp(24px, 6vw, 90px) 72px;
+            background: #dce9e4;
+            border-bottom: 1px solid #c8d8d1;
+        }
+
+        .nav, .hero-content, main {
+            max-width: 1240px;
+            margin: 0 auto;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 72px;
+            font-family: Arial, sans-serif;
+        }
+
+        .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: .04em; }
+        .badge {
+            padding: 9px 14px;
+            border: 1px solid #b9cbc3;
+            border-radius: 999px;
+            color: #3d5b50;
+            font-size: .75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        .hero h1 {
+            max-width: 650px;
+            margin: 0 0 16px;
+            font-size: clamp(3rem, 8vw, 6.5rem);
+            line-height: .9;
+            font-weight: 500;
+        }
+
+        .hero p {
+            max-width: 480px;
+            margin: 0;
+            color: #4d625a;
+            font: 1rem/1.6 Arial, sans-serif;
+        }
+
+        main { padding: 48px 24px 72px; }
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .section-heading h2 { margin: 0; font-size: 2rem; font-weight: 500; }
+        .count { color: var(--muted); font: .85rem Arial, sans-serif; }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 390px;
+            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 14px 28px #22302b16; }
+        .image-wrap { display: grid; place-items: center; height: 230px; padding: 24px; background: #f0f2ee; }
+        .image-wrap img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+        .product-info { display: flex; flex: 1; flex-direction: column; padding: 20px; }
+        .category { margin-bottom: 10px; color: var(--accent-dark); font: .7rem Arial, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+        .product-info h3 { margin: 0 0 16px; font-size: 1.1rem; line-height: 1.3; font-weight: 600; }
+        .price { margin-top: auto; color: var(--ink); font: 700 1.1rem Arial, sans-serif; }
+        .status { padding: 60px 0; color: var(--muted); text-align: center; font: 1rem Arial, sans-serif; }
+        .error { color: var(--accent-dark); }
+
+        @media (max-width: 600px) {
+            .hero { padding-bottom: 52px; }
+            .nav { margin-bottom: 54px; }
+            main { padding-top: 34px; }
+            .section-heading { align-items: start; flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="brand">MARKETLY</div>
+            <div class="badge">Fresh finds daily</div>
+        </nav>
+        <div class="hero-content">
+            <h1>Good things,<br>well chosen.</h1>
+            <p>A considered collection of everyday essentials, gathered from the Fake Store API.</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="section-heading">
+            <h2>All products</h2>
+            <div class="count" id="count">Loading collection...</div>
+        </div>
+        <section class="products" id="products" aria-live="polite">
+            <div class="status">Gathering the collection...</div>
+        </section>
+    </main>
+
+    <script>
+        const products = document.getElementById('products');
+        const count = document.getElementById('count');
+
+        fetch('https://fakestoreapi.com/products')
+            .then(response => {
+                if (!response.ok) throw new Error('Unable to load products');
+                return response.json();
+            })
+            .then(items => {
+                count.textContent = `${items.length} pieces in the collection`;
+                products.innerHTML = items.map(item => `
+                    <article class="product-card">
+                        <div class="image-wrap">
+                            <img src="${item.image}" alt="${item.title}">
+                        </div>
+                        <div class="product-info">
+                            <div class="category">${item.category}</div>
+                            <h3>${item.title}</h3>
+                            <div class="price">$${item.price.toFixed(2)}</div>
+                        </div>
+                    </article>
+                `).join('');
+            })
+            .catch(error => {
+                count.textContent = 'Collection unavailable';
+                products.innerHTML = `<div class="status error">${error.message}. Please refresh and try again.</div>`;
+            });
+    </script>
+</body>
+</html>
